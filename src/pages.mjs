@@ -14,13 +14,13 @@ export function recordPath(record) {
   return `/${record.state === "passed" ? "awards" : "proposals"}/${record.id}/`;
 }
 
-function shell(title, body) {
+function shell(title, body, onchain = false) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · WhyDRS DUNA</title><link rel="stylesheet" href="/style.css"></head>
 <body><a class="skip" href="#content">Skip to content</a><header><a href="/">WhyDRS <small>DUNA</small></a>
-<nav aria-label="Portal"><a href="/#voting">Open votes</a><a href="/#awards">Awards</a></nav></header>
-<main id="content">${body}</main><footer>WhyDRS DUNA · Preview with synthetic records</footer></body></html>`;
+<nav aria-label="Portal">${onchain ? '<a href="/">Governance</a>' : '<a href="/#voting">Open votes</a><a href="/#awards">Awards</a>'}</nav></header>
+<main id="content">${body}</main><footer>WhyDRS DUNA · ${onchain ? "Tansu ledger read" : "Preview with synthetic records"}</footer></body></html>`;
 }
 
 function badge(record) {
@@ -52,4 +52,28 @@ export function detailPage(record) {
 <h2>${passed ? "Final vote" : "Current vote"}</h2><dl>${counts.join("")}</dl></section></div>
 <section class="card about"><h2>Proposal rationale</h2><p>${esc(record.rationale)}</p></section>
 <p>${passed ? "Claiming is not enabled in this preview." : "No award has been approved."}</p></article>`);
+}
+
+const tansuLabels = { Active: "Active", Approved: "Approved", Rejected: "Rejected", Cancelled: "Cancelled", Malicious: "Malicious", Vetoed: "Vetoed" };
+export const governancePath = item => `/governance/${item.id}/`;
+function evidence(snapshot) {
+  return `<dl><dt>Network</dt><dd>${esc(snapshot.network)}</dd><dt>Ledger read</dt><dd>${esc(snapshot.latestLedger)}</dd></dl>
+<p>Contract <code>${esc(snapshot.contract)}</code></p><p>Project key <code>${esc(snapshot.projectKey)}</code></p>`;
+}
+
+export function governanceHome(snapshot) {
+  return shell("On-chain governance", `<section class="hero"><p class="eyebrow">Stellar · Tansu</p><h1>On-chain governance</h1>
+<p>A build-time read of the configured project and proposal IDs. This is not a complete proposal history.</p></section>
+<section><h2>Proposals</h2><ul class="grid">${snapshot.proposals.map(item => `<li class="card"><p>${tansuLabels[item.status]}</p>
+<h3><a href="${governancePath(item)}">${esc(item.title)}</a></h3></li>`).join("")}</ul></section>
+<section class="card about"><h2>Ledger provenance</h2>${evidence(snapshot)}</section>`, true);
+}
+
+export function governanceDetail(snapshot, item) {
+  return shell(item.title, `<article><a href="/">← Back to proposals</a><p class="eyebrow">Proposal ${item.id}</p>
+<h1>${esc(item.title)}</h1><section class="card"><h2>Contract status: ${tansuLabels[item.status]}</h2>
+<p>Voting deadline: <time>${new Date(item.deadline * 1000).toISOString()}</time></p>
+<p>Ballot mode: ${item.publicVoting ? "Public" : "Anonymous"}</p>
+<p>Approval is a governance result, not evidence of an award allocation, withdrawal, or payout.</p></section>
+<section class="card about"><h2>Ledger provenance</h2>${evidence(snapshot)}</section></article>`, true);
 }

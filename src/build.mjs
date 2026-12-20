@@ -1,15 +1,19 @@
 import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { demoRecords, detailPage, homePage, recordPath } from "./pages.mjs";
+import { demoRecords, detailPage, homePage, recordPath, governanceHome, governanceDetail, governancePath } from "./pages.mjs";
+
+import { configuration, readGovernance } from "./tansu.mjs";
 
 const project = fileURLToPath(new URL("../", import.meta.url));
 const dist = join(project, "dist");
-const pages = new Map([["/", homePage(demoRecords)]]);
-for (const record of demoRecords) {
-  const route = recordPath(record);
+const config = configuration(process.env);
+const snapshot = config && await readGovernance(config);
+const pages = new Map([["/", snapshot ? governanceHome(snapshot) : homePage(demoRecords)]]);
+for (const item of snapshot?.proposals ?? demoRecords) {
+  const route = snapshot ? governancePath(item) : recordPath(item);
   if (pages.has(route)) throw new Error(`Duplicate route: ${route}`);
-  pages.set(route, detailPage(record));
+  pages.set(route, snapshot ? governanceDetail(snapshot, item) : detailPage(item));
 }
 await rm(dist, { recursive: true, force: true });
 for (const [route, html] of pages) {
