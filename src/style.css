@@ -1,0 +1,30 @@
+:root { color-scheme: light; font: 100%/1.55 system-ui, sans-serif; color: #12293b; background: #f7f8f5; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #12536b; text-underline-offset: .19em; }
+a:focus-visible { outline: 3px solid #14677d; outline-offset: 4px; }
+.skip { position: absolute; left: 1rem; top: -6rem; background: #fff; padding: .6rem; z-index: 1; }
+.skip:focus { top: .6rem; }
+header { background: #102d3a; padding: 1rem max(1.15rem, calc((100% - 66rem) / 2)); display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; justify-content: space-between; align-items: center; }
+header a { color: #fff; }
+header > a { text-decoration: none; font-weight: 750; font-size: 1.15rem; }
+header small { color: #9addc5; margin-left: .3rem; }
+nav { display: flex; gap: 1rem; }
+main, footer { width: min(100% - 2.3rem, 66rem); margin-inline: auto; }
+main { padding-block: clamp(1.4rem, 6vw, 4rem); }
+.hero { background: #e4f0e9; border-radius: 1.3rem; padding: clamp(1.25rem, 5vw, 3.6rem); }
+h1, h2, h3 { line-height: 1.13; margin-block: .45em; }
+h1 { font-size: clamp(2.15rem, 6vw, 4.4rem); letter-spacing: -.047em; max-width: 17ch; }
+p { max-width: 65ch; }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .82rem; font-weight: 760; color: #15584d; }
+.notice { color: #354d43; font-size: .95rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; padding: 0; list-style: none; }
+main > section + section, .about { margin-top: 2rem; }
+.card { background: #fff; border: 1px solid #cbd9d3; padding: 1.3rem; border-radius: .9rem; }
+.badge { display: inline-block; border-radius: 99px; padding: .22rem .7rem; font-weight: 700; font-size: .82rem; }
+.passed { color: #124c36; background: #d9f2e5; }
+.voting { color: #654207; background: #fff0cb; }
+.amount { font-size: 1.35rem; font-weight: 750; margin-block: .4rem; }
+dl { display: grid; grid-template-columns: 1fr auto; }
+dd { margin: 0; }
+footer { border-top: 1px solid #cbd9d3; color: #405b57; padding-block: 1rem 2.3rem; }
