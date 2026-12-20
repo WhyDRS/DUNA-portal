@@ -33,7 +33,7 @@ function fixture({ network = config.passphrase, drop = false, expire = false, st
 }
 
 test("configured RPC reads scoped project and proposal keys, retaining on-chain status and provenance", async () => {
-  const s = await readGovernance(config, fixture());
+  const s = { ...await readGovernance(config, fixture()), observedAt: 1760000000000 };
   assert.deepEqual(s.proposals.map(p => [p.id,p.status,p.publicVoting]), [[2,"Active",true],[7,"Approved",false]]);
   assert.equal(s.latestLedger,123);
   assert.match(governanceHome(s), /\/governance\/7\//);
@@ -53,4 +53,21 @@ test("wrong network or incomplete/incompatible ledger response fails closed", as
   for (const [failure, pattern] of [[{network:"wrong"},/network mismatch/],[{drop:true},/Missing/],[{expire:true},/expired/],[{status:"NewStatus"},/Unsupported/],[{wrongId:true},/ID mismatch/]]) {
     await assert.rejects(readGovernance(config, fixture(failure)),pattern);
   }
+});
+
+test("rendered vote windows do not turn a deadline into a contract outcome", async () => {
+  const snapshot = await readGovernance(config, fixture());
+  const [active, approved] = snapshot.proposals;
+  const justBefore = { ...snapshot, observedAt: active.deadline * 1000 - 1 };
+  const atDeadline = { ...snapshot, observedAt: active.deadline * 1000 };
+
+  assert.match(governanceHome(justBefore), /deadline had not passed/);
+  assert.match(governanceHome(atDeadline), /deadline passed.*still reports Active/);
+  const detail = governanceDetail(atDeadline, active);
+  assert.match(detail, /Contract status: Active/);
+  assert.match(detail, /does not show vote totals or predict a final result/);
+  assert.doesNotMatch(detail, /Contract status: Approved/);
+  const approvedDetail = governanceDetail(justBefore, approved);
+  assert.match(approvedDetail, /Contract status: Approved/);
+  assert.doesNotMatch(approvedDetail, /deadline had not passed|deadline passed when/);
 });
