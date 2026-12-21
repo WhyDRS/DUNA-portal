@@ -23,3 +23,5 @@ for (const [route, html] of pages) {
   await writeFile(join(directory, "index.html"), html);
 }
 await cp(join(project, "src/style.css"), join(dist, "style.css"));
+
+if (!snapshot) await cp(join(project, "src/evidence"), join(dist, "evidence"), { recursive: true });
