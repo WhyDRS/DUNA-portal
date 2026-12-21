@@ -23,9 +23,10 @@ export function recordPath(record) {
 function shell(title, body, onchain = false) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · WhyDRS DUNA</title><link rel="stylesheet" href="/style.css"></head>
+<title>${esc(title)} · WhyDRS DUNA</title><script src="/theme.js"></script><link rel="stylesheet" href="/style.css"></head>
 <body><a class="skip" href="#content">Skip to content</a><header><a href="/">WhyDRS <small>DUNA</small></a>
-<nav aria-label="Portal">${onchain ? '<a href="/">Governance</a>' : '<a href="/#voting">Open votes</a><a href="/#awards">Awards</a>'}</nav></header>
+<nav aria-label="Portal">${onchain ? '<a href="/">Governance</a>' : '<a href="/#voting">Open votes</a><a href="/#awards">Awards</a>'}</nav>
+<label class="theme-control" hidden>Theme <select id="portal-theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header>
 <main id="content">${body}</main><footer>WhyDRS DUNA · ${onchain ? "Tansu ledger read" : "Preview with synthetic records"}</footer></body></html>`;
 }
 

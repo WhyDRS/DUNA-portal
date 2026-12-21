@@ -1,9 +1,9 @@
-:root { color-scheme: light; font: 100%/1.55 system-ui, sans-serif; color: #12293b; background: #f7f8f5; }
+:root { color-scheme: light dark; font: 100%/1.55 system-ui, sans-serif; color: #12293b; color: light-dark(#12293b, #edf5f1); background: #f7f8f5; background: light-dark(#f7f8f5, #101b22); }
 * { box-sizing: border-box; }
 body { margin: 0; }
-a { color: #12536b; text-underline-offset: .19em; }
-a:focus-visible { outline: 3px solid #14677d; outline-offset: 4px; }
-.skip { position: absolute; left: 1rem; top: -6rem; background: #fff; padding: .6rem; z-index: 1; }
+a { color: #12536b; color: light-dark(#12536b, #9cdbf1); text-underline-offset: .19em; }
+a:focus-visible { outline: 3px solid #14677d; outline-color: light-dark(#14677d, #9cdbf1); outline-offset: 4px; }
+.skip { position: absolute; left: 1rem; top: -6rem; background: #fff; background: light-dark(#fff, #1b2b33); padding: .6rem; z-index: 1; }
 .skip:focus { top: .6rem; }
 header { background: #102d3a; padding: 1rem max(1.15rem, calc((100% - 66rem) / 2)); display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; justify-content: space-between; align-items: center; }
 header a { color: #fff; }
@@ -12,27 +12,34 @@ header small { color: #9addc5; margin-left: .3rem; }
 nav { display: flex; gap: 1rem; }
 main, footer { width: min(100% - 2.3rem, 66rem); margin-inline: auto; }
 main { padding-block: clamp(1.4rem, 6vw, 4rem); }
-.hero { background: #e4f0e9; border-radius: 1.3rem; padding: clamp(1.25rem, 5vw, 3.6rem); }
+.hero { background: #e4f0e9; background: light-dark(#e4f0e9, #17382f); border-radius: 1.3rem; padding: clamp(1.25rem, 5vw, 3.6rem); }
 h1, h2, h3 { line-height: 1.13; margin-block: .45em; }
 h1 { font-size: clamp(2.15rem, 6vw, 4.4rem); letter-spacing: -.047em; max-width: 17ch; }
 p { max-width: 65ch; }
-.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .82rem; font-weight: 760; color: #15584d; }
-.notice { color: #354d43; font-size: .95rem; }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .82rem; font-weight: 760; color: #15584d; color: light-dark(#15584d, #a5e5cf); }
+.notice { color: #354d43; color: light-dark(#354d43, #c3dbcf); font-size: .95rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; padding: 0; list-style: none; }
 main > section + section, .about { margin-top: 2rem; }
-.card { background: #fff; border: 1px solid #cbd9d3; padding: 1.3rem; border-radius: .9rem; }
+.card { background: #fff; background: light-dark(#fff, #1b2b33); border: 1px solid #cbd9d3; border-color: light-dark(#cbd9d3, #516971); padding: 1.3rem; border-radius: .9rem; }
 .badge { display: inline-block; border-radius: 99px; padding: .22rem .7rem; font-weight: 700; font-size: .82rem; }
-.passed { color: #124c36; background: #d9f2e5; }
-.voting { color: #654207; background: #fff0cb; }
+.passed { color: #124c36; color: light-dark(#124c36, #c9f5df); background: #d9f2e5; background: light-dark(#d9f2e5, #194736); }
+.voting { color: #654207; color: light-dark(#654207, #ffedbf); background: #fff0cb; background: light-dark(#fff0cb, #503a10); }
 .amount { font-size: 1.35rem; font-weight: 750; margin-block: .4rem; }
 dl { display: grid; grid-template-columns: 1fr auto; }
 dd { margin: 0; }
-footer { border-top: 1px solid #cbd9d3; color: #405b57; padding-block: 1rem 2.3rem; }
+footer { border-top: 1px solid #cbd9d3; border-color: light-dark(#cbd9d3, #516971); color: #405b57; color: light-dark(#405b57, #b7d0cb); padding-block: 1rem 2.3rem; }
 
 code { overflow-wrap: anywhere; }
 
 .record-hero { margin-top: 1rem; }
 .record-hero h1 { max-width: none; overflow-wrap: anywhere; }
 .record-nav { flex-wrap: wrap; gap: .6rem 1.2rem; padding-block: 1.1rem .3rem; }
-.claim-guide { display: inline-block; padding: .55rem .8rem; border: 1px solid #14677d; border-radius: .5rem; font-weight: 700; }
+.claim-guide { display: inline-block; padding: .55rem .8rem; border: 1px solid #14677d; border-color: light-dark(#14677d, #9cdbf1); border-radius: .5rem; font-weight: 700; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+header a:focus-visible, header select:focus-visible { outline: 3px solid #a5e5cf; outline-offset: 4px; }
+.theme-control { color: #fff; white-space: nowrap; }
+.theme-control select { font: inherit; color: #fff; background: #102d3a; border: 1px solid #9addc5; border-radius: .35rem; padding: .25rem .4rem; }
+.theme-control option { color: CanvasText; background: Canvas; }

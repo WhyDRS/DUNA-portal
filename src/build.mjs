@@ -22,6 +22,6 @@ for (const [route, html] of pages) {
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, "index.html"), html);
 }
-await cp(join(project, "src/style.css"), join(dist, "style.css"));
+for (const asset of ["style.css", "theme.js"]) await cp(join(project, "src", asset), join(dist, asset));
 
 if (!snapshot) await cp(join(project, "src/evidence"), join(dist, "evidence"), { recursive: true });
