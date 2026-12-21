@@ -3,9 +3,15 @@ const esc = value => String(value).replace(/[&<>"']/g, char => replacements[char
 
 export const demoRecords = [
   { id: "archive-index", state: "passed", title: "Index the community archive", recipient: "Example member A", amount: "125",
-    rationale: "Recognize completed work that made community records easier to find and cite.", yes: 8, no: 1, abstain: 1 },
+    asset: "USDC", timing: { label: "Example vote closed", date: "2026-10-02" },
+    proposal: ["Recognize the completed work of indexing the community archive. The index brings titles, dates, topics, and source locations into one place so members can find and cite past decisions.",
+      "The proposed 125 USDC allocation recognizes the completed index and its maintenance notes. It does not commission future work."],
+    attachment: { label: "Sample archive index handover (plain text)", file: "archive-index.txt" }, yes: 8, no: 1, abstain: 1 },
   { id: "member-handbook", state: "voting", title: "Revise the member handbook", recipient: "Example member B", amount: "80",
-    rationale: "Recognize a completed handbook revision that consolidated frequently asked questions.", yes: 4, no: 1, abstain: 0 }
+    asset: "USDC", timing: { label: "Example voting deadline", date: "2026-10-12" },
+    proposal: ["Recognize the completed revision of the member handbook. The revision consolidates recurring answers about joining, voting, and finding meeting records.",
+      "The proposal requests 80 USDC for the revision already completed. The displayed tally is an example, not a live vote."],
+    attachment: { label: "Sample handbook revision notes (plain text)", file: "member-handbook.txt" }, yes: 4, no: 1, abstain: 0 }
 ];
 
 export function recordPath(record) {
@@ -31,11 +37,11 @@ export function homePage(records) {
   const groups = [["voting", "Votes in progress"], ["passed", "Completed awards"]];
   const sections = groups.map(([state, label]) => `<section id="${state === "passed" ? "awards" : state}"><h2>${label}</h2>
 <ul class="grid">${records.filter(r => r.state === state).map(r => `<li class="card">${badge(r)}
-<h3><a href="${recordPath(r)}">${esc(r.title)}</a></h3><p>${esc(r.recipient)}</p><p class="amount">${esc(r.amount)} USDC</p></li>`).join("")}</ul></section>`);
+<h3><a href="${recordPath(r)}">${esc(r.recipient)}<span class="sr-only">: ${esc(r.title)}</span></a></h3><p>${esc(r.title)}</p><p class="amount">${esc(r.amount)} ${esc(r.asset)}</p></li>`).join("")}</ul></section>`);
   return shell("Awards and votes", `<section class="hero"><p class="eyebrow">Community record</p>
 <h1>Recognize work already done.</h1><p>See what members proposed, how votes are progressing, and which completed contributions earned retroactive awards.</p>
 <p class="notice">Preview only: these are sample records, not real votes or allocations.</p></section>
-${sections.join("")}<section class="card about"><h2>How claiming will work</h2><p>Recipients will verify a linked public identity, then separately prove control of their receiving wallet. Signup and claiming are not enabled in this preview.</p></section>`);
+${sections.join("")}<section class="card about" id="claiming"><h2>How claiming will work</h2><p>Recipients will verify a linked public identity, then separately prove control of their receiving wallet. Signup and claiming are not enabled in this preview.</p></section>`);
 }
 
 export function detailPage(record) {
@@ -45,13 +51,28 @@ export function detailPage(record) {
     if (!Number.isSafeInteger(record[key]) || record[key] < 0) throw new Error("Invalid vote count");
     return `<dt>${label}</dt><dd>${record[key]}</dd>`;
   });
-  return shell(record.title, `<article><a href="/#${passed ? "awards" : "voting"}">← Back to ${passed ? "awards" : "open votes"}</a>
-<p>${badge(record)}</p><h1>${esc(record.title)}</h1><p class="notice">Synthetic example. No real vote or award is recorded here.</p>
-<div class="grid"><section class="card"><h2>Recipient</h2><p>${esc(record.recipient)}</p><p class="amount">${esc(record.amount)} USDC</p>
-<p>${passed ? "Example awarded amount" : "Requested amount"}</p></section><section class="card">
-<h2>${passed ? "Final vote" : "Current vote"}</h2><dl>${counts.join("")}</dl></section></div>
-<section class="card about"><h2>Proposal rationale</h2><p>${esc(record.rationale)}</p></section>
-<p>${passed ? "Claiming is not enabled in this preview." : "No award has been approved."}</p></article>`);
+  const timing = record.timing && /^\d{4}-\d{2}-\d{2}$/.test(record.timing.date)
+    ? `<dt>${esc(record.timing.label)}</dt><dd><time datetime="${record.timing.date}">${record.timing.date}</time></dd>` : "";
+  const attachment = record.attachment && /^[a-z0-9]+(?:-[a-z0-9]+)*\.txt$/.test(record.attachment.file)
+    ? `<li><a href="/evidence/${record.attachment.file}">${esc(record.attachment.label)}</a></li>` : "";
+  return shell(`${record.recipient}: ${record.title}`, `<article>
+<a href="/#${passed ? "awards" : "voting"}">← Back to ${passed ? "awards" : "open votes"}</a>
+<section class="hero record-hero" aria-labelledby="recipient"><p>${badge(record)}</p><p class="eyebrow">${passed ? "Award recipient" : "Proposed recipient"}</p>
+<h1 id="recipient">${esc(record.recipient)}</h1><p class="amount">${esc(record.amount)} ${esc(record.asset)}</p>
+<p>${passed ? "Example awarded amount" : "Requested amount"}</p>
+<p class="notice">Synthetic example. No real vote or award is recorded here.</p></section>
+<nav class="record-nav" aria-label="On this page"><a href="#proposal">Proposal</a><a href="#vote">Vote</a><a href="#evidence">Evidence</a><a href="#claim-status">Claim status</a></nav>
+<div class="grid"><section class="card" id="vote"><h2>${passed ? "Final vote" : "Current vote"}</h2>
+<dl>${counts.join("")}${timing}</dl><p>${passed ? "Example result: passed." : "Example result: pending."}</p></section>
+<section class="card" id="claim-status"><h2>Award and claim status</h2>
+<p>${passed ? "Claiming is not enabled in this preview." : "No award has been approved."}</p>
+${passed ? '<a class="claim-guide" href="/#claiming">How to verify an identity and claim</a>' : ""}</section></div>
+<section class="card about" id="proposal"><p class="eyebrow">Proposal text</p><h2>${esc(record.title)}</h2>
+${(record.proposal ?? []).map(paragraph => `<p>${esc(paragraph)}</p>`).join("")}</section>
+<section class="card about" id="evidence"><h2>Supporting material</h2>
+${attachment ? `<ul>${attachment}</ul>` : "<p>No attachments are published for this record.</p>"}
+<p>This synthetic record has no linked public identity or Discord discussion.</p></section>
+</article>`);
 }
 
 const tansuLabels = { Active: "Active", Approved: "Approved", Rejected: "Rejected", Cancelled: "Cancelled", Malicious: "Malicious", Vetoed: "Vetoed" };

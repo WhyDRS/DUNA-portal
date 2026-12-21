@@ -1,0 +1,6 @@
+Synthetic preview attachment — archive index handover
+This is a sample document, not a record of real work or a governance vote.
+
+Illustrative deliverables:
+- A searchable index organized by topic and date.
+- A guide describing how future maintainers can add and cite entries.
