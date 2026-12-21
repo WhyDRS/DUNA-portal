@@ -56,8 +56,19 @@ export function detailPage(record) {
 
 const tansuLabels = { Active: "Active", Approved: "Approved", Rejected: "Rejected", Cancelled: "Cancelled", Malicious: "Malicious", Vetoed: "Vetoed" };
 export const governancePath = item => `/governance/${item.id}/`;
+function votingWindow(snapshot, item) {
+  if (item.status !== "Active") return null;
+  return snapshot.observedAt >= item.deadline * 1000
+    ? "Voting deadline passed when this page was built. The contract still reports Active."
+    : "Voting deadline had not passed when this page was built.";
+}
+function votingWindowNote(snapshot, item) {
+  const note = votingWindow(snapshot, item);
+  return note ? `<p>${note}</p>` : "";
+}
+
 function evidence(snapshot) {
-  return `<dl><dt>Network</dt><dd>${esc(snapshot.network)}</dd><dt>Ledger read</dt><dd>${esc(snapshot.latestLedger)}</dd></dl>
+  return `<dl><dt>Network</dt><dd>${esc(snapshot.network)}</dd><dt>Ledger read</dt><dd>${esc(snapshot.latestLedger)}</dd><dt>Build observation (UTC)</dt><dd><time>${new Date(snapshot.observedAt).toISOString()}</time></dd></dl>
 <p>Contract <code>${esc(snapshot.contract)}</code></p><p>Project key <code>${esc(snapshot.projectKey)}</code></p>`;
 }
 
@@ -65,7 +76,7 @@ export function governanceHome(snapshot) {
   return shell("On-chain governance", `<section class="hero"><p class="eyebrow">Stellar · Tansu</p><h1>On-chain governance</h1>
 <p>A build-time read of the configured project and proposal IDs. This is not a complete proposal history.</p></section>
 <section><h2>Proposals</h2><ul class="grid">${snapshot.proposals.map(item => `<li class="card"><p>${tansuLabels[item.status]}</p>
-<h3><a href="${governancePath(item)}">${esc(item.title)}</a></h3></li>`).join("")}</ul></section>
+<h3><a href="${governancePath(item)}">${esc(item.title)}</a></h3>${votingWindowNote(snapshot, item)}</li>`).join("")}</ul></section>
 <section class="card about"><h2>Ledger provenance</h2>${evidence(snapshot)}</section>`, true);
 }
 
@@ -74,6 +85,8 @@ export function governanceDetail(snapshot, item) {
 <h1>${esc(item.title)}</h1><section class="card"><h2>Contract status: ${tansuLabels[item.status]}</h2>
 <p>Voting deadline: <time>${new Date(item.deadline * 1000).toISOString()}</time></p>
 <p>Ballot mode: ${item.publicVoting ? "Public" : "Anonymous"}</p>
+${votingWindowNote(snapshot, item)}
+<p>This snapshot does not show vote totals or predict a final result.</p>
 <p>Approval is a governance result, not evidence of an award allocation, withdrawal, or payout.</p></section>
 <section class="card about"><h2>Ledger provenance</h2>${evidence(snapshot)}</section></article>`, true);
 }

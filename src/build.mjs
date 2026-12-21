@@ -9,6 +9,7 @@ const project = fileURLToPath(new URL("../", import.meta.url));
 const dist = join(project, "dist");
 const config = configuration(process.env);
 const snapshot = config && await readGovernance(config);
+if (snapshot) snapshot.observedAt = Date.now();
 const pages = new Map([["/", snapshot ? governanceHome(snapshot) : homePage(demoRecords)]]);
 for (const item of snapshot?.proposals ?? demoRecords) {
   const route = snapshot ? governancePath(item) : recordPath(item);
