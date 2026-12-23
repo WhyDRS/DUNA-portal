@@ -1,4 +1,5 @@
 import { Address, Networks, rpc, xdr } from "@stellar/stellar-sdk";
+import { proposalContentCid } from "./proposal-content.mjs";
 
 // Published deployments, pinned to upstream 3322939ba594da03a08d78ee364c15ebd3fa5702.
 export const deployments = Object.freeze({
@@ -44,7 +45,9 @@ function proposal(value, id) {
   const publicVoting = field(voting, "public_voting")?.b;
   if (!title || !statuses.has(status) || !Number.isSafeInteger(deadline) || deadline < 0 ||
       deadline > 8_640_000_000_000 || typeof publicVoting !== "boolean") throw new Error("Unsupported Tansu proposal fields");
-  return { id, title, status, deadline, publicVoting };
+  const ipfs = field(value, "ipfs");
+  const contentCid = ipfs?.type === "scvString" ? proposalContentCid(ipfs.str.toString()) : null;
+  return { id, title, status, deadline, publicVoting, contentCid };
 }
 
 export async function readGovernance(config, server = new rpc.Server(config.endpoint, { timeout: 12000 })) {

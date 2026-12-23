@@ -1,3 +1,5 @@
+import { proposalContentCid, proposalContentUrl } from "./proposal-content.mjs";
+
 const replacements = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const esc = value => String(value).replace(/[&<>"']/g, char => replacements[char]);
 
@@ -102,6 +104,15 @@ export function governanceHome(snapshot) {
 <section class="card about"><h2>Ledger provenance</h2>${evidence(snapshot)}</section>`, true);
 }
 
+function proposalContent(item) {
+  const cid = proposalContentCid(item.contentCid);
+  const url = proposalContentUrl(cid);
+  return `<section class="card about"><h2>Proposal text reference</h2>
+${url ? `<p>On-chain IPFS directory: <code>${esc(cid)}</code></p>
+<p><a href="${esc(url)}" rel="noreferrer">Open proposal.md at the external IPFS gateway</a></p>
+<p>This page has not fetched or independently verified the document. The gateway may not have a copy.</p>` : "<p>No supported proposal content CID was present in this ledger read.</p>"}</section>`;
+}
+
 export function governanceDetail(snapshot, item) {
   return shell(item.title, `<article><a href="/">← Back to proposals</a><p class="eyebrow">Proposal ${item.id}</p>
 <h1>${esc(item.title)}</h1><section class="card"><h2>Contract status: ${tansuLabels[item.status]}</h2>
@@ -110,5 +121,6 @@ export function governanceDetail(snapshot, item) {
 ${votingWindowNote(snapshot, item)}
 <p>This snapshot does not show vote totals or predict a final result.</p>
 <p>Approval is a governance result, not evidence of an award allocation, withdrawal, or payout.</p></section>
+${proposalContent(item)}
 <section class="card about"><h2>Ledger provenance</h2>${evidence(snapshot)}</section></article>`, true);
 }
