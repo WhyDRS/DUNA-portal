@@ -8,7 +8,7 @@ const env = { TANSU_NETWORK: "testnet", TANSU_RPC_URL: "https://rpc.example.org/
 const config = configuration(env);
 const sym = xdr.ScVal.scvSymbol;
 const map = fields => xdr.ScVal.scvMap(Object.entries(fields).sort(([a], [b]) => a.localeCompare(b)).map(([key,val]) => new xdr.ScMapEntry({key:sym(key),val})));
-function fixture({ network = config.passphrase, drop = false, expire = false, status = "Approved", wrongId = false } = {}) {
+function fixture({ network = config.passphrase, drop = false, expire = false, status = "Approved", wrongId = false, content } = {}) {
   return {
     async getNetwork() { return { passphrase: network }; },
     async getLedgerEntries(...keys) {
@@ -23,6 +23,7 @@ function fixture({ network = config.passphrase, drop = false, expire = false, st
           val: i === 0 ? map({}) : map({
             id: xdr.ScVal.scvU32(i===1 ? 2 : wrongId ? 6 : 7), title: xdr.ScVal.scvString(i === 1 ? "Discuss archive" : "<img>"),
             status: xdr.ScVal.scvVec([sym(i === 1 ? "Active" : status)]),
+            ...(content === undefined ? {} : { ipfs: content }),
             vote_data: map({ public_voting: xdr.ScVal.scvBool(i === 1), voting_ends_at: xdr.ScVal.scvU64(1760000000n) })
           })
         })).toXdr())
@@ -70,4 +71,21 @@ test("rendered vote windows do not turn a deadline into a contract outcome", asy
   const approvedDetail = governanceDetail(justBefore, approved);
   assert.match(approvedDetail, /Contract status: Approved/);
   assert.doesNotMatch(approvedDetail, /deadline had not passed|deadline passed when/);
+});
+
+test("proposal content reference uses only a supported on-chain CID", async () => {
+  const cid = "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi";
+  const snapshot = { ...await readGovernance(config, fixture({ content: xdr.ScVal.scvString(cid) })), observedAt: 1760000000000 };
+  assert.equal(snapshot.proposals[1].contentCid, cid);
+  const html = governanceDetail(snapshot, snapshot.proposals[1]);
+  assert.match(html, new RegExp(`href="https://ipfs.filebase.io/ipfs/${cid}/proposal.md"`));
+  assert.match(html, /has not fetched or independently verified the document/);
+  assert.doesNotMatch(html, /<iframe|<object|<embed|src="https:\/\/ipfs/);
+  for (const content of [undefined, xdr.ScVal.scvU32(5), xdr.ScVal.scvString("https://evil.example/file"), xdr.ScVal.scvString(cid + "\n"), xdr.ScVal.scvString(cid + "/../other"), xdr.ScVal.scvString(cid + '" onclick="alert(1)')]) {
+    const s = { ...await readGovernance(config, fixture({ content })), observedAt: 1760000000000 };
+    assert.equal(s.proposals[1].contentCid, null);
+    assert.match(governanceDetail(s, s.proposals[1]), /No supported proposal content CID/);
+    assert.doesNotMatch(governanceDetail(s, s.proposals[1]), /href="https:\/\/ipfs.filebase.io|evil.example|onclick=/);
+  }
+  assert.doesNotMatch(governanceDetail(snapshot, { ...snapshot.proposals[1], contentCid: "https://evil.example/" }), /evil.example/);
 });
