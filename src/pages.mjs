@@ -1,4 +1,5 @@
 import { proposalContentCid, proposalContentUrl } from "./proposal-content.mjs";
+import { memberPath } from "./member-directory.mjs";
 
 const replacements = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const esc = value => String(value).replace(/[&<>"']/g, char => replacements[char]);
@@ -27,7 +28,7 @@ function shell(title, body, onchain = false) {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · WhyDRS DUNA</title><script src="/theme.js"></script><link rel="stylesheet" href="/style.css"></head>
 <body><a class="skip" href="#content">Skip to content</a><header><a href="/">WhyDRS <small>DUNA</small></a>
-<nav aria-label="Portal">${onchain ? '<a href="/">Governance</a>' : '<a href="/#voting">Open votes</a><a href="/#awards">Awards</a>'}</nav>
+<nav aria-label="Portal">${onchain ? '<a href="/">Governance</a>' : '<a href="/#voting">Open votes</a><a href="/#awards">Awards</a><a href="/members/">Members</a>'}</nav>
 <label class="theme-control" hidden>Theme <select id="portal-theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header>
 <main id="content">${body}</main><footer>WhyDRS DUNA · ${onchain ? "Tansu ledger read" : "Preview with synthetic records"}</footer></body></html>`;
 }
@@ -47,7 +48,7 @@ export function homePage(records) {
 ${sections.join("")}<section class="card about" id="claiming"><h2>How claiming will work</h2><p>Recipients will verify a linked public identity, then separately prove control of their receiving wallet. Signup and claiming are not enabled in this preview.</p></section>`);
 }
 
-export function detailPage(record) {
+export function detailPage(record, { member = null } = {}) {
   recordPath(record);
   const passed = record.state === "passed";
   const counts = [["yes", "Yes"], ["no", "No"], ["abstain", "Abstain"]].map(([key, label]) => {
@@ -61,7 +62,8 @@ export function detailPage(record) {
   return shell(`${record.recipient}: ${record.title}`, `<article>
 <a href="/#${passed ? "awards" : "voting"}">← Back to ${passed ? "awards" : "open votes"}</a>
 <section class="hero record-hero" aria-labelledby="recipient"><p>${badge(record)}</p><p class="eyebrow">${passed ? "Award recipient" : "Proposed recipient"}</p>
-<h1 id="recipient">${esc(record.recipient)}</h1><p class="amount">${esc(record.amount)} ${esc(record.asset)}</p>
+<h1 id="recipient">${esc(record.recipient)}</h1>
+${member ? `<p><a href="${memberPath(member)}">View sample member profile</a></p>` : ""}<p class="amount">${esc(record.amount)} ${esc(record.asset)}</p>
 <p>${passed ? "Example awarded amount" : "Requested amount"}</p>
 <p class="notice">Synthetic example. No real vote or award is recorded here.</p></section>
 <nav class="record-nav" aria-label="On this page"><a href="#proposal">Proposal</a><a href="#vote">Vote</a><a href="#evidence">Evidence</a><a href="#claim-status">Claim status</a></nav>
@@ -123,4 +125,24 @@ ${votingWindowNote(snapshot, item)}
 <p>Approval is a governance result, not evidence of an award allocation, withdrawal, or payout.</p></section>
 ${proposalContent(item)}
 <section class="card about"><h2>Ledger provenance</h2>${evidence(snapshot)}</section></article>`, true);
+}
+
+export function memberDirectory(members) {
+  return shell("Member directory", `<section class="hero"><h1>Member directory</h1>
+<p class="notice">Synthetic preview only. These are not registered members or verified wallets.</p></section>
+<section><h2>Sample members</h2><ul class="grid">${members.map(member => `<li class="card">
+<h3><a href="${memberPath(member)}">${esc(member.name)}</a></h3><p>${esc(member.bio)}</p></li>`).join("")}</ul></section>`);
+}
+
+export function memberDetail(member) {
+  memberPath(member);
+  return shell(member.name, `<article><a href="/members/">← Back to members</a>
+<section class="hero"><p class="eyebrow">Sample member</p><h1>${esc(member.name)}</h1><p>${esc(member.bio)}</p>
+<p class="notice">Synthetic preview only. This public key is a fixture, not a verified account or payment destination.</p></section>
+<section class="card about"><h2>Public account identifier</h2><p><code>${esc(member.publicKey)}</code></p>
+<p>No verified linked identities or profile image are available in this preview.</p></section>
+<section class="card about"><h2>Contributions</h2>
+${member.contributions.length ? `<ul>${member.contributions.map(record => `<li><a href="${recordPath(record)}">${esc(record.title)}</a> · ${badge(record)}</li>`).join("")}</ul>` : "<p>No sample contributions.</p>"}
+<p>Live balance, claim status, and member-funded grant records are unavailable.</p></section>
+</article>`);
 }
