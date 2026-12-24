@@ -8,7 +8,7 @@ npm run build
 python3 -m http.server --directory dist 8080
 ```
 
-Open http://localhost:8080. The static preview uses labeled synthetic data. It does not expose real votes, claim eligibility, or funds.
+Open http://localhost:8080. The static preview uses labeled synthetic data. It does not expose real votes, claim eligibility, or funds. The sample member directory links contributions to public-key-shaped fixtures that are not verified accounts or payment destinations. It is unavailable in Tansu ledger mode until a real registrar is integrated.
 
 The [portal brief](https://github.com/blocktransfer/SEC-publications/blob/5be1503e50cf92e4dd7f6f371bc65b2f8169995c/comments/transfer-agent-rules/~nil/.no-time/duna-portal.md) is the product scope. Subsequent slices cover authoritative governance records; the registrar, verified identities, and wallet control; proposal creation and attachments; contract-backed awards, claims, balances, and asset choice; member-funded grants; tax/accounting exports; account controls and theme; and configurable email eligibility. The separate custody contract is not implemented here.
 
